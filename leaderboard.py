@@ -5,7 +5,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-PAGE_SIZE = 10
+PAGE_SIZE = 12
 SCORES = [{"player": f"player{number}", "pp": number * 7 % 101} for number in range(1, 35)]
 
 
