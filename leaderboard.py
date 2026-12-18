@@ -12,7 +12,7 @@ SCORES = [{"player": f"player{number}", "pp": number * 7 % 101} for number in ra
 def page_of_scores(page: int) -> list[dict]:
     """Return PAGE, counted from 1, of all scores."""
     ranked = sorted(SCORES, key=lambda score: score["pp"], reverse=True)
-    start = page * PAGE_SIZE
+    start = (page - 1) * PAGE_SIZE
     return ranked[start : start + PAGE_SIZE]
 
 
