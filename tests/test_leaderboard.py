@@ -51,14 +51,15 @@ class ScoresEndpointTest(unittest.TestCase):
         self.assertEqual(self.get("/scores?page=5"), (200, []))
 
     def test_a_page_that_isnt_a_whole_number_from_1_is_refused(self) -> None:
-        for page in ["abc", "0", "-1", "", "1.5", "+1", "%201"]:
+        for page in ["abc", "0", "-1", "", "1.5", "%2B1", "%201"]:
             with self.subTest(page=page):
                 status, body = self.get(f"/scores?page={page}")
                 self.assertEqual(status, 400)
                 self.assertEqual(body, {"error": "page must be a whole number from 1"})
 
-    def test_a_page_too_large_to_read_is_refused(self) -> None:
-        self.assertEqual(self.get(f"/scores?page={'9' * 5000}"), (400, {"error": "page is too large"}))
+    def test_a_page_with_many_digits_is_read_as_its_number(self) -> None:
+        self.assertEqual(self.get(f"/scores?page={'9' * 5000}"), (200, []))
+        self.assertEqual(self.get(f"/scores?page={'0' * 5000}1"), (200, page_of_scores(1)))
 
 
 if __name__ == "__main__":

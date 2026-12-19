@@ -6,6 +6,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 PAGE_SIZE = 10
+# Pages with more digits than this are all past the last page. It stays well below the digits
+# Python's int() accepts, so that limit never decides an answer.
+MAX_PAGE_DIGITS = 18
 SCORES = [{"player": f"player{number}", "pp": number * 7 % 101} for number in range(1, 35)]
 
 
@@ -17,16 +20,16 @@ def page_of_scores(page: int) -> list[dict]:
 
 
 def parse_page(text: str) -> int:
-    """Return the page number in TEXT, or raise ValueError saying why it isn't one."""
-    if not (text.isascii() and text.isdigit()):
+    """Return the page number in TEXT, or raise ValueError if it isn't a whole number from 1.
+
+    A page with more than MAX_PAGE_DIGITS digits reads as 10**MAX_PAGE_DIGITS, past the last page.
+    """
+    digits = text.lstrip("0")
+    if not (text.isascii() and text.isdigit() and digits):
         raise ValueError("page must be a whole number from 1")
-    try:
-        page = int(text)
-    except ValueError:  # Python refuses to convert numbers with more than 4300 digits.
-        raise ValueError("page is too large") from None
-    if page < 1:
-        raise ValueError("page must be a whole number from 1")
-    return page
+    if len(digits) > MAX_PAGE_DIGITS:
+        return 10**MAX_PAGE_DIGITS  # Past the last page, as every longer number is.
+    return int(digits)
 
 
 class Handler(BaseHTTPRequestHandler):
